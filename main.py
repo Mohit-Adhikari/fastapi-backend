@@ -15,10 +15,19 @@ class User(BaseModel):
 
 class Company(BaseModel):
     name: str
+    rating:float
     address: str
     email: str
     phone: int
     established_year: int
+
+class CompanyUpdate(BaseModel):
+    name: Optional[str] = None
+    rating: Optional[float] = None
+    address: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[int] = None
+    established_year: Optional[int] = None
     
 class UpdateUser(BaseModel):
     first_name: Optional[str] = None
@@ -67,6 +76,38 @@ def delete_user(first_name: str):
 def create_user(user: User):
     users.append(user)
     return user
+
+@app.post("/companys")
+def create_company(company: Company):
+    companys.append(company)
+    return company
+
+@app.get("/getcompanys")
+def get_companys(name: str):
+    for company in companys:
+        if company.name == name:
+            return company
+
+@app.patch("/companys/{name}")
+def update_company(name: str, updates: CompanyUpdate):
+    for company in companys:
+        if company.name == name:
+            update_data = updates.dict(exclude_unset=True)
+
+            for key, value in update_data.items():
+                setattr(company, key, value)
+
+            return company
+
+    raise HTTPException(status_code=404, detail="Company not found")
+
+@app.delete("/companys/{name}")
+def delete_company(name: str):
+    for company in companys:
+        if company.name == name:
+            companys.remove(company)
+            return {"message": "Company deleted successfully"}
+    raise HTTPException(status_code=404, detail="Company not found")
 
 
 
