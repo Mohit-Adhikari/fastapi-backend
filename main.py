@@ -1,49 +1,24 @@
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+
+import crud
+import schemas
+import database
+import model
 
 app = FastAPI()
-
-class User(BaseModel):
-    first_name: str
-    last_name: str
-    email: str
-    password: str
-    company: str= None
-    age: int
-
-class Company(BaseModel):
-    name: str
-    rating:float
-    address: str
-    email: str
-    phone: int
-    established_year: int
-
-class CompanyUpdate(BaseModel):
-    name: Optional[str] = None
-    rating: Optional[float] = None
-    address: Optional[str] = None
-    email: Optional[str] = None
-    phone: Optional[int] = None
-    established_year: Optional[int] = None
-    
-class UpdateUser(BaseModel):
-    first_name: Optional[str] = None
-    last_name: Optional[str] = None
-    email: Optional[str] = None
-    password: Optional[str] = None
-    company: Optional[str] = None
-    age: Optional[int] = None
-
+database.Base.metadata.create_all(bind=database.engine)
 
 users=[]
 companys = []
 @app.get("/")
 def root():
-    return users
-
+    return 'Welcome to the User and Company Management API!'
+"""
 @app.get("/getusers")
 def get_users(first_name: str):
     for user in users:
@@ -71,12 +46,6 @@ def delete_user(first_name: str):
             users.remove(user)
             return {"message": "User deleted successfully"}
     raise HTTPException(status_code=404, detail="User not found")
-
-@app.post("/users")
-def create_user(user: User):
-    users.append(user)
-    return user
-
 @app.post("/companys")
 def create_company(company: Company):
     companys.append(company)
@@ -108,6 +77,13 @@ def delete_company(name: str):
             companys.remove(company)
             return {"message": "Company deleted successfully"}
     raise HTTPException(status_code=404, detail="Company not found")
+
+    
+"""
+@app.post("/users/", response_model=schemas.UserCreate)
+def create_user(user: schemas.UserCreate, db: Session = Depends(database.get_db)):
+    return crud.create_user(db, user)
+
 
 
 
