@@ -83,18 +83,33 @@ def delete_company(name: str):
 @app.post("/users/", response_model=schemas.UserCreate)
 def create_user(user: schemas.UserCreate, db: Session = Depends(database.get_db)):
     return crud.create_user(db, user)
+@app.post("/company")
+def create_compant(company:schemas.CompanyCreate, db: Session= Depends(database.get_db)):
+    return crud.create_company(db, company)
 
 @app.get("/users")
 def read_user(first_name: str, db: Session = Depends(database.get_db)):
     return crud.get_users(db,  first_name)
 
-@app.post("/user")
-def update_user(user: schemas.UpdateUser, db: Session= Depends(database.get_db)):
-    return crud.update_user(db,user)
+@app.get("/company")
+def read_company(name:str, db: Session= Depends(database.get_db)):
+    return crud.get_company(db, name)
 
-@app.post("/delete")
+@app.patch("/company")
+def update_company(company:schemas.CompanyUpdate, db: Session=Depends(database.get_db)):
+    return crud.update_company(db, company)
+
+@app.patch("/user")
+def update_user(user: schemas.UpdateUser, db: Session= Depends(database.get_db)):
+    return crud.update_user(db, user)
+
+@app.delete("/user/{first_name}")
 def delete_user(first_name:str, db: Session= Depends(database.get_db)):
     return crud.delete_user(db, first_name)
+
+@app.delete("/company")
+def delete_company(name:str, db: Session= Depends(database.get_db)):
+    return crud.delete_company(db, name)
 
 
   

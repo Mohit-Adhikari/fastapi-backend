@@ -17,6 +17,8 @@ class CompanyCreate(BaseModel):
     email: str
     phone: int
     established_year: int
+    description: str
+    field:str
 
 class CompanyUpdate(BaseModel):
     name: Optional[str] = None
@@ -25,6 +27,8 @@ class CompanyUpdate(BaseModel):
     email: Optional[str] = None
     phone: Optional[int] = None
     established_year: Optional[int] = None
+    description:Optional[str]=None
+    field:Optional[str]=None
 
 class UpdateUser(BaseModel):
     first_name: Optional[str] = None

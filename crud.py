@@ -1,17 +1,39 @@
 from sqlalchemy.orm import Session
-from schemas import UserCreate, UpdateUser
-from model import User
+from schemas import UserCreate, UpdateUser, CompanyCreate, CompanyUpdate
+from model import User, Company
 
 def create_user(db: Session, user: UserCreate):
-    db_user = User(first_name=user.first_name, last_name=user.last_name, email=user.email, company=user.company, age=user.age)
+    db_user = User(first_name=user.first_name, 
+                   last_name=user.last_name, 
+                   email=user.email, 
+                   company=user.company, 
+                   age=user.age)
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
     return db_user
 
+def create_company(db: Session, company: CompanyCreate):
+    db_company= Company(name=company.name,
+                        rating= company.rating,
+                        address=company.address,
+                        email=company.email,                      
+                        phone= company.phone,
+                        established_year= company.established_year,
+                        description= company.description,
+                        field=company.field)
+    db.add(db_company)
+    db.commit()
+    db.refresh(db_company)
+    return db_company
+
 def get_users(db: Session, first_name:str):
     user=db.query(User).filter(User.first_name==first_name).first()
     return user
+
+def get_company(db: Session, name:str):
+    company=db.query(Company).filter(Company.name==name).first()
+    return company
 
 def update_user(db: Session, data:UpdateUser):
     _user=db.query(User).filter(User.first_name==data.first_name).first()
@@ -23,10 +45,26 @@ def update_user(db: Session, data:UpdateUser):
     db.refresh(_user)
     return _user
 
+def update_company(db:Session, data: CompanyUpdate):
+    company=db.query(Company).filter(Company.name==data.name).first()
+    update_data= data.dict(exclude_unset=True)
+    for key,value in update_data.items():
+        setattr(company,key, value)
+    db.commit()
+    db.refresh(company)
+    return company
+
 def delete_user(db: Session, first_name: str):
     _user=db.query(User).filter(User.first_name==first_name).first()
     db.delete(_user)
     db.commit()
     return "USer has been deleted"
+
+def delete_company(db: Session, name: str):
+    company=db.query(Company).filter(Company.name==name).first()
+    db.delete(company)
+    db.commit()
+    return "Company has been deleted"    
+
 
     
