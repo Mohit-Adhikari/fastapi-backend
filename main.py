@@ -84,6 +84,20 @@ def delete_company(name: str):
 def create_user(user: schemas.UserCreate, db: Session = Depends(database.get_db)):
     return crud.create_user(db, user)
 
+@app.get("/users")
+def read_user(first_name: str, db: Session = Depends(database.get_db)):
+    return crud.get_users(db,  first_name)
+
+@app.post("/user")
+def update_user(user: schemas.UpdateUser, db: Session= Depends(database.get_db)):
+    return crud.update_user(db,user)
+
+@app.post("/delete")
+def delete_user(first_name:str, db: Session= Depends(database.get_db)):
+    return crud.delete_user(db, first_name)
+
+
+  
 
 
 
