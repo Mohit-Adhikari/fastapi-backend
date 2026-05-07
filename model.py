@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, Float
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey
+from sqlalchemy.orm import relationship
 from database import Base
 
 class User(Base):
@@ -24,3 +25,28 @@ class Company(Base):
     established_year=Column(Integer, index=True)
     description=Column(String, unique=True)
     field= Column(String, index= True)
+
+class Comment(Base):
+    __tablename__="comment"
+
+    id= Column(Integer, primary_key=True, index=True)
+    comment= Column(String, index=True)
+    time=Column(DateTime, index=True)
+    #typ= Column(String,index=True)
+    company_id= Column(Integer, ForeignKey("companys.id"), index=True)
+
+class Comments_Agree(Base):
+    __tablename__= "comments_agree"
+    id= Column(Integer,primary_key=True, index=True)
+    comment_id=Column(Integer,ForeignKey("comment.id"), index=True)
+    agree= Column(Integer, index=True)
+
+class Comments_Disagree(Base):
+    __tablename__= "comments_disagree"
+    id= Column(Integer,primary_key=True, index=True)
+    comment_id=Column(Integer,ForeignKey("comment.id"), index=True)
+    disagree= Column(Integer, index=True)
+
+
+
+

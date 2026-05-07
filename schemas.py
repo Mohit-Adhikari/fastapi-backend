@@ -1,6 +1,8 @@
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from datetime import datetime
+
 
 class UserCreate(BaseModel):
     first_name: str
@@ -37,7 +39,23 @@ class UpdateUser(BaseModel):
     company: Optional[str] = None
     age: Optional[int] = None
 
+class CommentCreate(BaseModel):
+    comment: str
+    time: datetime =Field(default_factory=datetime.utcnow)
+    #type: str
+    company_id: int
 
+class CommentView(BaseModel):
+    comment: str
+    time:datetime
+    type:str
+    company_id:int
 
-    class Config:
-        from_attributes = True
+class CommentAgree(BaseModel):
+    comment_id: int
+    agree: int
+
+class CommentDisagree(BaseModel):
+    comment_id:int
+    disagree: int
+

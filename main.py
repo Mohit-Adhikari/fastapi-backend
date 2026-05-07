@@ -19,7 +19,7 @@ companys = []
 def root():
     return 'Welcome to the User and Company Management API!'
 
-@app.post("/users/", response_model=schemas.UserCreate)
+@app.post("/users", response_model=schemas.UserCreate)
 def create_user(user: schemas.UserCreate, db: Session = Depends(database.get_db)):
     return crud.create_user(db, user)
 @app.post("/company")
@@ -38,7 +38,7 @@ def read_company(name:str, db: Session= Depends(database.get_db)):
 def update_company(company:schemas.CompanyUpdate, db: Session=Depends(database.get_db)):
     return crud.update_company(db, company)
 
-@app.patch("/user")
+@app.patch("/users")
 def update_user(user: schemas.UpdateUser, db: Session= Depends(database.get_db)):
     return crud.update_user(db, user)
 
@@ -49,6 +49,10 @@ def delete_user(first_name:str, db: Session= Depends(database.get_db)):
 @app.delete("/company")
 def delete_company(name:str, db: Session= Depends(database.get_db)):
     return crud.delete_company(db, name)
+
+@app.post("/comments")
+def create_comment(comment: schemas.CommentCreate, db: Session= Depends(database.get_db)):
+    return crud.create_comment(db, comment)
 
 
   

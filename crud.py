@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from schemas import UserCreate, UpdateUser, CompanyCreate, CompanyUpdate
-from model import User, Company
+from schemas import *
+from model import *
 
 def create_user(db: Session, user: UserCreate):
     db_user = User(first_name=user.first_name, 
@@ -65,6 +65,17 @@ def delete_company(db: Session, name: str):
     db.delete(company)
     db.commit()
     return "Company has been deleted"    
+
+def create_comment(db: Session, comment=CommentCreate):
+    com=Comment(
+        comment=comment.comment,
+        time=comment.time,
+        company_id= comment.company_id,                
+            )
+    db.add(com)
+    db.commit()
+    db.refresh(com)
+    return "Comment added sucessfully"
 
 
     
