@@ -100,6 +100,14 @@ def agree(db: Session, c_id=int, u_id=int):
     db.commit()
     return "Comment agreed"
 
+def comment_delete(db: Session, c_id=int, u_id=int):
+     data= db.query(Comment).filter(Comment.id==c_id, Comment.user_id==u_id).delete()
+     db.commit()
+     if data == 0:
+        return {"error": "Comment not found"}
+     else:
+        return {"message": "Comment deleted successfully"}
+
 
 
 

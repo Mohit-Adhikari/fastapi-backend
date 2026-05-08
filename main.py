@@ -62,6 +62,9 @@ def agree_comment(u_id:int, c_id:int, db:Session= Depends(database.get_db)):
 def update_comment(c_id:int, u_id:int, data: schemas.CommentUpdate, db:Session=Depends(database.get_db)):
     return crud.update_comment(db,c_id,u_id,data.text)
 
+@app.delete("/comment/{c_id}/{u_id}")
+def delete_comment(c_id:int, u_id:int, db: Session= Depends(database.get_db)):
+    return crud.comment_delete(db,c_id,u_id)
 
   
 

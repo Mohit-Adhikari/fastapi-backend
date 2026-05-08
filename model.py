@@ -34,14 +34,14 @@ class Comment(Base):
     time=Column(DateTime, index=True)
     agree=Column(Integer, index=True, default=0)
     #disagree= Column(Integer, index=True)
-    company_id= Column(Integer, ForeignKey("companys.id"), index=True)
-    user_id=Column(Integer,ForeignKey("users.id"), index=True)
+    company_id= Column(Integer, ForeignKey("companys.id",ondelete="CASCADE"), index=True)
+    user_id=Column(Integer,ForeignKey("users.id",ondelete="CASCADE"), index=True)
 
 class Comments_Agree(Base):
     __tablename__= "comments_agree"
     id= Column(Integer,primary_key=True, index=True)
     comment_id=Column(Integer,ForeignKey("comment.id"), index=True)
-    user_id=Column(Integer, ForeignKey("users.id"), index=True)
+    user_id=Column(Integer, ForeignKey("users.id",ondelete="CASCADE"), index=True)
     #agree= Column(Integer, index=True)
 
     __table_args__ = (
