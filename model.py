@@ -49,11 +49,7 @@ class Comments_Agree(Base):
     )    
 
 
-class Comments_Disagree(Base):
-    __tablename__= "comments_disagree"
-    id= Column(Integer,primary_key=True, index=True)
-    comment_id=Column(Integer,ForeignKey("comment.id"), index=True)
-    disagree= Column(Integer, index=True)
+
 
 
 

@@ -79,6 +79,12 @@ def create_comment(db: Session, comment=CommentCreate):
     db.refresh(com)
     return "Comment added sucessfully"
 
+def update_comment(db:Session, c_id:int, u_id:int, text:str):
+     
+        db.execute(update(Comment).where(Comment.id==c_id , Comment.user_id==u_id).values(comment=text))
+        db.commit()
+        return {" Comment updated sucessfully "}
+
 def agree(db: Session, c_id=int, u_id=int):
     existing= db.query(Comments_Agree).filter_by(user_id=u_id,comment_id=c_id).first()
     if existing:
@@ -93,6 +99,10 @@ def agree(db: Session, c_id=int, u_id=int):
 
     db.commit()
     return "Comment agreed"
+
+
+
+
 
 
 

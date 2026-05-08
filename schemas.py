@@ -45,6 +45,9 @@ class CommentCreate(BaseModel):
     agree: int=Field(default=0)
     user_id:int
     company_id: int
+    
+class CommentUpdate(BaseModel):
+    text: str
 
 class CommentView(BaseModel):
     comment: str

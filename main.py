@@ -55,8 +55,12 @@ def create_comment(comment: schemas.CommentCreate, db: Session= Depends(database
     return crud.create_comment(db, comment)
 
 @app.post("/{u_id}/comment/{c_id}/agree")
-def agree_comment(u_id:str, c_id:str, db:Session= Depends(database.get_db)):
+def agree_comment(u_id:int, c_id:int, db:Session= Depends(database.get_db)):
     return crud.agree(db,c_id,u_id,)
+
+@app.put("/comment/{c_id}/{u_id}")
+def update_comment(c_id:int, u_id:int, data: schemas.CommentUpdate, db:Session=Depends(database.get_db)):
+    return crud.update_comment(db,c_id,u_id,data.text)
 
 
   
