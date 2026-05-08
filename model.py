@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 from database import Base
 
@@ -32,14 +32,22 @@ class Comment(Base):
     id= Column(Integer, primary_key=True, index=True)
     comment= Column(String, index=True)
     time=Column(DateTime, index=True)
-    #typ= Column(String,index=True)
+    agree=Column(Integer, index=True, default=0)
+    #disagree= Column(Integer, index=True)
     company_id= Column(Integer, ForeignKey("companys.id"), index=True)
+    user_id=Column(Integer,ForeignKey("users.id"), index=True)
 
 class Comments_Agree(Base):
     __tablename__= "comments_agree"
     id= Column(Integer,primary_key=True, index=True)
     comment_id=Column(Integer,ForeignKey("comment.id"), index=True)
-    agree= Column(Integer, index=True)
+    user_id=Column(Integer, ForeignKey("users.id"), index=True)
+    #agree= Column(Integer, index=True)
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "comment_id", name="unique_user_post_like"),
+    )    
+
 
 class Comments_Disagree(Base):
     __tablename__= "comments_disagree"

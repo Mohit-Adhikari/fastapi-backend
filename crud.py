@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import update
 from schemas import *
 from model import *
 
@@ -70,12 +71,30 @@ def create_comment(db: Session, comment=CommentCreate):
     com=Comment(
         comment=comment.comment,
         time=comment.time,
-        company_id= comment.company_id,                
+        company_id= comment.company_id,     
+        user_id=comment.user_id           
             )
     db.add(com)
     db.commit()
     db.refresh(com)
     return "Comment added sucessfully"
+
+def agree(db: Session, c_id=int, u_id=int):
+    existing= db.query(Comments_Agree).filter_by(user_id=u_id,comment_id=c_id).first()
+    if existing:
+            db.delete(existing)
+            db.execute(update(Comment).where(Comment.id==c_id).values(agree=Comment.agree-1))
+
+
+    else:
+            db.execute(update(Comment).where(Comment.id==c_id).values(agree=Comment.agree+1))
+            agr=Comments_Agree(comment_id=c_id,user_id=u_id)
+            db.add(agr)
+
+    db.commit()
+    return "Comment agreed"
+
+
 
 
     
