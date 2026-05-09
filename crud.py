@@ -1,18 +1,42 @@
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import update
 from schemas import *
 from model import *
+from services.services import verify_password, create_access_token
 
 def create_user(db: Session, user: UserCreate):
-    db_user = User(first_name=user.first_name, 
+
+    db_user=db.query(User).filter(User.email==user.email).first()
+    if db_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    dbb_user = User(first_name=user.first_name, 
                    last_name=user.last_name, 
                    email=user.email, 
+                   password=user.password,
                    company=user.company, 
                    age=user.age)
-    db.add(db_user)
+    db.add(dbb_user)
     db.commit()
-    db.refresh(db_user)
-    return db_user
+    db.refresh(dbb_user)   
+    return dbb_user    
+
+def authenticate_user(db:Session, email: str, password:str):
+     db_user=db.query(User).filter(User.email==email).first()
+     if db_user and verify_password(password, db_user.password):
+          jwt=create_access_token({
+               "email": db_user.email,
+               "user_id":db_user.id
+          })
+          return jwt
+     else:
+        raise HTTPException(status_code=400, detail="either email or password is wrong")
+
+
+            
+    
+
+    
 
 def create_company(db: Session, company: CompanyCreate):
     db_company= Company(name=company.name,
@@ -107,6 +131,8 @@ def comment_delete(db: Session, c_id=int, u_id=int):
         return {"error": "Comment not found"}
      else:
         return {"message": "Comment deleted successfully"}
+    
+
 
 
 

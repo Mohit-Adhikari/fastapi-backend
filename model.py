@@ -9,7 +9,7 @@ class User(Base):
     first_name = Column(String, index=True)
     last_name = Column(String, index=True)    
     email = Column(String, unique=True, index=True)
-    #password = Column(String)
+    password = Column(String, index=True)
     company = Column(String, index=True)
     age = Column(Integer)
 

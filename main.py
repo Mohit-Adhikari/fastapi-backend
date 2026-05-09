@@ -9,6 +9,7 @@ import crud
 import schemas
 import database
 import model
+from services.services import get_password_hash
 
 app = FastAPI()
 database.Base.metadata.create_all(bind=database.engine)
@@ -19,16 +20,25 @@ companys = []
 def root():
     return 'Welcome to the User and Company Management API!'
 
-@app.post("/users", response_model=schemas.UserCreate)
+@app.post("/register")
 def create_user(user: schemas.UserCreate, db: Session = Depends(database.get_db)):
-    return crud.create_user(db, user)
+    hashed_password = get_password_hash(user.password)
+    return crud.create_user(db, schemas.UserCreate(
+        first_name=user.first_name,
+        last_name=user.last_name,
+        email=user.email,
+        password=hashed_password,
+        company=user.company,
+        age=user.age
+    ))
+
 @app.post("/company")
 def create_compant(company:schemas.CompanyCreate, db: Session= Depends(database.get_db)):
     return crud.create_company(db, company)
 
-@app.get("/users")
-def read_user(first_name: str, db: Session = Depends(database.get_db)):
-    return crud.get_users(db,  first_name)
+@app.post("/login")
+def read_user(user: schemas.UserLogin, db: Session = Depends(database.get_db)):
+    return crud.authenticate_user(db, user.email, user.password )
 
 @app.get("/company")
 def read_company(name:str, db: Session= Depends(database.get_db)):

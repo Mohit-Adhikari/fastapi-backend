@@ -8,9 +8,13 @@ class UserCreate(BaseModel):
     first_name: str
     last_name: str
     email: str
-    #password: str
+    password: str
     company: str= None
     age: int
+
+class UserLogin(BaseModel):
+    email:str
+    password:str
 
 class CompanyCreate(BaseModel):
     name: str
@@ -45,7 +49,7 @@ class CommentCreate(BaseModel):
     agree: int=Field(default=0)
     user_id:int
     company_id: int
-    
+
 class CommentUpdate(BaseModel):
     text: str
 
