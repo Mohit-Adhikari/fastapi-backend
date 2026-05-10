@@ -133,8 +133,12 @@ def agree(db: Session, c_id=int, u_id=int):
     return "Comment agreed"
 
 def comment_delete(db: Session, c_id=int, u_id=int):
-     data= db.query(Comment).filter(Comment.id==c_id, Comment.user_id==u_id).delete()
-     db.commit()
+     data= db.query(Comment).filter(Comment.id==c_id, Comment.user_id==u_id).first()
+     if not data:
+          raise HTTPException(status_code=403, detail="Not authorized to delete")
+     else:
+        db.delete(data)
+        db.commit()
      if data == 0:
         return {"error": "Comment not found"}
      else:
