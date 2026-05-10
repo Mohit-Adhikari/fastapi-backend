@@ -60,15 +60,18 @@ def get_company(db: Session, name:str):
     company=db.query(Company).filter(Company.name==name).first()
     return company
 
-def update_user(db: Session, data:UpdateUser):
-    _user=db.query(User).filter(User.id==data.id).first()
-    update_data = data.dict(exclude_unset=True)
-    for key,value in update_data.items():
-        setattr(_user,key,value)
-    db.add(_user)
-    db.commit()
-    db.refresh(_user)
-    return _user
+def update_user(db: Session, data:UpdateUser, current_user:User):
+    _user=db.query(User).filter(User.id==current_user.id).first()
+    if _user:
+        update_data = data.dict(exclude_unset=True)
+        for key,value in update_data.items():
+            setattr(_user,key,value)
+        db.add(_user)
+        db.commit()
+        db.refresh(_user)
+        return _user
+    else:
+         raise HTTPException(status_code=403,detail="can not change other users details" )
 
 def update_company(db:Session, data: CompanyUpdate):
     company=db.query(Company).filter(Company.name==data.name).first()

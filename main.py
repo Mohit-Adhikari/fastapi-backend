@@ -51,7 +51,7 @@ def update_company(company:schemas.CompanyUpdate, db: Session=Depends(database.g
 @app.patch("/users")
 def update_user(user: schemas.UpdateUser, db: Session= Depends(database.get_db), current_user: model.User = Depends(get_current_user)
  ):
-    return crud.update_user(db, user)
+    return crud.update_user(db, user, current_user)
 
 @app.delete("/user/{first_name}")
 def delete_user(first_name:str, db: Session= Depends(database.get_db)):

@@ -38,7 +38,7 @@ class CompanyUpdate(BaseModel):
     field:Optional[str]=None
 
 class UpdateUser(BaseModel):
-    id: int
+    #id: int
     first_name: Optional[str] = None
     last_name: Optional[str] = None
     email: Optional[str] = None
