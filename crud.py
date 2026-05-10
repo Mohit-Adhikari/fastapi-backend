@@ -61,7 +61,7 @@ def get_company(db: Session, name:str):
     return company
 
 def update_user(db: Session, data:UpdateUser):
-    _user=db.query(User).filter(User.first_name==data.first_name).first()
+    _user=db.query(User).filter(User.id==data.id).first()
     update_data = data.dict(exclude_unset=True)
     for key,value in update_data.items():
         setattr(_user,key,value)

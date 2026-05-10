@@ -13,6 +13,7 @@ class UserCreate(BaseModel):
     age: int
 
 class UserLogin(BaseModel):
+    
     email:str
     password:str
 
@@ -37,6 +38,7 @@ class CompanyUpdate(BaseModel):
     field:Optional[str]=None
 
 class UpdateUser(BaseModel):
+    id: int
     first_name: Optional[str] = None
     last_name: Optional[str] = None
     email: Optional[str] = None

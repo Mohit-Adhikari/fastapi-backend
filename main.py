@@ -9,7 +9,7 @@ import crud
 import schemas
 import database
 import model
-from services.services import get_password_hash
+from services.services import get_current_user, get_password_hash
 
 app = FastAPI()
 database.Base.metadata.create_all(bind=database.engine)
@@ -49,7 +49,8 @@ def update_company(company:schemas.CompanyUpdate, db: Session=Depends(database.g
     return crud.update_company(db, company)
 
 @app.patch("/users")
-def update_user(user: schemas.UpdateUser, db: Session= Depends(database.get_db)):
+def update_user(user: schemas.UpdateUser, db: Session= Depends(database.get_db), current_user: model.User = Depends(get_current_user)
+ ):
     return crud.update_user(db, user)
 
 @app.delete("/user/{first_name}")
