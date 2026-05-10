@@ -94,12 +94,12 @@ def delete_company(db: Session, name: str):
     db.commit()
     return "Company has been deleted"    
 
-def create_comment(db: Session, comment=CommentCreate):
+def create_comment(db: Session, comment=CommentCreate, user=User):
     com=Comment(
         comment=comment.comment,
         time=comment.time,
         company_id= comment.company_id,     
-        user_id=comment.user_id           
+        user_id=user.id           
             )
     db.add(com)
     db.commit()
@@ -107,10 +107,15 @@ def create_comment(db: Session, comment=CommentCreate):
     return "Comment added sucessfully"
 
 def update_comment(db:Session, c_id:int, u_id:int, text:str):
-     
-        db.execute(update(Comment).where(Comment.id==c_id , Comment.user_id==u_id).values(comment=text))
-        db.commit()
-        return {" Comment updated sucessfully "}
+        com=db.query(Comment).filter(Comment.id==c_id).first()
+        if not com:
+            raise HTTPException(status_code=404, detail="Comment not found")
+        if com.user_id==u_id:
+            db.execute(update(Comment).where(Comment.id==c_id , Comment.user_id==u_id).values(comment=text))
+            db.commit()
+            return {" Comment updated sucessfully "}
+        else:
+             raise HTTPException(status_code=403, detail="Unauthorized edit")
 
 def agree(db: Session, c_id=int, u_id=int):
     existing= db.query(Comments_Agree).filter_by(user_id=u_id,comment_id=c_id).first()

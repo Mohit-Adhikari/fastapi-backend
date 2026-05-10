@@ -49,7 +49,7 @@ class CommentCreate(BaseModel):
     comment: str
     time: datetime =Field(default_factory=datetime.utcnow)
     agree: int=Field(default=0)
-    user_id:int
+    #user_id:int
     company_id: int
 
 class CommentUpdate(BaseModel):

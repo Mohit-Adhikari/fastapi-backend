@@ -62,20 +62,20 @@ def delete_company(name:str, db: Session= Depends(database.get_db)):
     return crud.delete_company(db, name)
 
 @app.post("/comment")
-def create_comment(comment: schemas.CommentCreate, db: Session= Depends(database.get_db)):
-    return crud.create_comment(db, comment)
+def create_comment(comment: schemas.CommentCreate, db: Session= Depends(database.get_db), current_user: model.User=Depends(get_current_user)):
+    return crud.create_comment(db, comment, current_user)
 
-@app.post("/{u_id}/comment/{c_id}/agree")
-def agree_comment(u_id:int, c_id:int, db:Session= Depends(database.get_db)):
-    return crud.agree(db,c_id,u_id,)
+@app.post("/comment/{c_id}/agree")
+def agree_comment(c_id:int, db:Session= Depends(database.get_db), current_user:model.User=Depends(get_current_user)):
+    return crud.agree(db,c_id,current_user.id)
 
-@app.put("/comment/{c_id}/{u_id}")
-def update_comment(c_id:int, u_id:int, data: schemas.CommentUpdate, db:Session=Depends(database.get_db)):
-    return crud.update_comment(db,c_id,u_id,data.text)
+@app.put("/comment/{c_id}")
+def update_comment(c_id:int, data: schemas.CommentUpdate, db:Session=Depends(database.get_db), current_user:model.User=Depends(get_current_user)):
+    return crud.update_comment(db,c_id,current_user.id,data.text)
 
-@app.delete("/comment/{c_id}/{u_id}")
-def delete_comment(c_id:int, u_id:int, db: Session= Depends(database.get_db)):
-    return crud.comment_delete(db,c_id,u_id)
+@app.delete("/comment/{c_id}")
+def delete_comment(c_id:int, db: Session= Depends(database.get_db),current_user:model.User=Depends(get_current_user)):
+    return crud.comment_delete(db,c_id,current_user.id)
 
   
 
