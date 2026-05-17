@@ -3,7 +3,12 @@ from typing import Optional
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+import pickle
 
+with open('model.pkl', 'rb') as f:
+    pkl_model = pickle.load(f)
+with open('vectorizer.pkl', 'rb') as f:
+    cv = pickle.load(f)
 
 import crud
 import schemas
@@ -63,6 +68,11 @@ def delete_company(name:str, db: Session= Depends(database.get_db)):
 
 @app.post("/comment")
 def create_comment(comment: schemas.CommentCreate, db: Session= Depends(database.get_db), current_user: model.User=Depends(get_current_user)):
+    transformed_text = cv.transform([comment.comment])
+    prediction = pkl_model.predict(transformed_text)
+    probability=pkl_model.predict_proba(transformed_text)
+    print(probability[0])
+    comment.label=prediction[0]
     return crud.create_comment(db, comment, current_user)
 
 @app.post("/comment/{c_id}/agree")

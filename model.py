@@ -36,6 +36,7 @@ class Comment(Base):
     #disagree= Column(Integer, index=True)
     company_id= Column(Integer, ForeignKey("companys.id",ondelete="CASCADE"), index=True)
     user_id=Column(Integer,ForeignKey("users.id",ondelete="CASCADE"), index=True)
+    label=Column(String)
 
 class Comments_Agree(Base):
     __tablename__= "comments_agree"

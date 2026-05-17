@@ -51,6 +51,7 @@ class CommentCreate(BaseModel):
     agree: int=Field(default=0)
     #user_id:int
     company_id: int
+    label:str=None
 
 class CommentUpdate(BaseModel):
     text: str
@@ -68,4 +69,7 @@ class CommentAgree(BaseModel):
 class CommentDisagree(BaseModel):
     comment_id:int
     disagree: int
+
+class ClassificatioData(BaseModel):
+    text: str
 

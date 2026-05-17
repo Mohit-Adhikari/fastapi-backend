@@ -6,7 +6,6 @@ from model import *
 from services.services import verify_password, create_access_token
 
 def create_user(db: Session, user: UserCreate):
-
     db_user=db.query(User).filter(User.email==user.email).first()
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
@@ -30,11 +29,8 @@ def authenticate_user(db:Session, email: str, password:str):
           })
           return jwt
      else:
-        raise HTTPException(status_code=400, detail="either email or password is wrong")
-
-
-            
-    
+        raise HTTPException(status_code=400, detail="either email or password is wrong")          
+  
 
     
 
@@ -99,12 +95,13 @@ def create_comment(db: Session, comment=CommentCreate, user=User):
         comment=comment.comment,
         time=comment.time,
         company_id= comment.company_id,     
-        user_id=user.id           
+        user_id=user.id, 
+        label=comment.label          
             )
     db.add(com)
     db.commit()
     db.refresh(com)
-    return "Comment added sucessfully"
+    return com
 
 def update_comment(db:Session, c_id:int, u_id:int, text:str):
         com=db.query(Comment).filter(Comment.id==c_id).first()
