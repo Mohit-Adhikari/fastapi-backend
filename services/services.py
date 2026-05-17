@@ -1,3 +1,5 @@
+from typing import List
+
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from passlib.context import CryptContext
@@ -66,4 +68,24 @@ def get_current_user(
 
     return user
 
+class PermissionChecker:
+    def __init__(self, required_permissions: str) -> None:
+        self.required_permissions = required_permissions
+
+    def __call__(self, credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme), ) -> None:
+        token=credentials.credentials
+        try:
+            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+            print("Payload:", payload)
+            user_permissions = payload.get("role", [])
+            for perm in self.required_permissions:
+                if perm not in user_permissions:
+                    raise HTTPException(
+                        status_code=403,
+                        detail=f"Permission '{perm}' is required"
+                    )
+        except jwt.ExpiredSignatureError:
+            raise HTTPException(status_code=401, detail="Token has expired")
+        except jwt.DecodeError:
+            raise HTTPException(status_code=401, detail="Invalid token")
 

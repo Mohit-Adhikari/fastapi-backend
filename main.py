@@ -4,6 +4,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 import pickle
+from services.services import PermissionChecker
 
 with open('model.pkl', 'rb') as f:
     pkl_model = pickle.load(f)
@@ -36,9 +37,21 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(database.get_db)
         company=user.company,
         age=user.age
     ))
+@app.post("/admin/register")
+def create_admin(admin: schemas.AdminCreate, db: Session = Depends(database.get_db)):
+    hashed_password = get_password_hash(admin.password)
+    return crud.create_admin(db, schemas.AdminCreate(
+        credential=admin.credential,
+        password=hashed_password        
+    ))
+
+@app.post("/admin/login")
+def read_admin(admin: schemas.AdminLogin, db: Session = Depends(database.get_db)):
+    return crud.authenticate_admin(db, admin.credential, admin.password)
+
 
 @app.post("/company")
-def create_compant(company:schemas.CompanyCreate, db: Session= Depends(database.get_db)):
+def create_company(company:schemas.CompanyCreate, db: Session= Depends(database.get_db), admin=Depends(PermissionChecker('admin'))):
     return crud.create_company(db, company)
 
 @app.post("/login")

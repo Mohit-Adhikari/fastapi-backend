@@ -5,6 +5,7 @@ from schemas import *
 from model import *
 from services.services import verify_password, create_access_token
 
+
 def create_user(db: Session, user: UserCreate):
     db_user=db.query(User).filter(User.email==user.email).first()
     if db_user:
@@ -18,14 +19,40 @@ def create_user(db: Session, user: UserCreate):
     db.add(dbb_user)
     db.commit()
     db.refresh(dbb_user)   
-    return dbb_user    
+    return dbb_user 
+
+def create_admin(db: Session, admin: AdminCreate):
+    db_admin=db.query(Admin).filter(Admin.credential==admin.credential).first()
+    if db_admin:
+        raise HTTPException(status_code=400, detail="Admin already registered")
+    db_admin=Admin(
+        credential=admin.credential,
+        password=admin.password,
+    )
+    db.add(db_admin)
+    db.commit()
+    db.refresh(db_admin)
+    return db_admin
+
+def authenticate_admin(db:Session, credential: str, password:str):
+     db_admin=db.query(Admin).filter(Admin.credential==credential).first()
+     if db_admin and verify_password(password, db_admin.password):
+          jwt=create_access_token({
+               "admin_id":db_admin.id,
+               "role":'admin'
+          })
+          return jwt
+     else:
+        raise HTTPException(status_code=400, detail="either email or password is wrong")
+
 
 def authenticate_user(db:Session, email: str, password:str):
      db_user=db.query(User).filter(User.email==email).first()
      if db_user and verify_password(password, db_user.password):
           jwt=create_access_token({
                "email": db_user.email,
-               "user_id":db_user.id
+               "user_id":db_user.id,
+               "role":'user'
           })
           return jwt
      else:

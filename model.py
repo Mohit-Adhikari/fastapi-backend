@@ -38,6 +38,17 @@ class Comment(Base):
     user_id=Column(Integer,ForeignKey("users.id",ondelete="CASCADE"), index=True)
     label=Column(String)
 
+class Admin(Base):
+    __tablename__="admin"
+
+    id= Column(Integer, primary_key=True, index=True)
+    credential = Column(String, index=True)
+    password= Column(String, index=True)
+    
+
+
+
+
 class Comments_Agree(Base):
     __tablename__= "comments_agree"
     id= Column(Integer,primary_key=True, index=True)

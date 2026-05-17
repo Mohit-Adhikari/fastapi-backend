@@ -53,6 +53,14 @@ class CommentCreate(BaseModel):
     company_id: int
     label:str=None
 
+class AdminCreate(BaseModel):
+    credential:str
+    password:str
+
+class AdminLogin(BaseModel):
+    credential:str
+    password:str
+
 class CommentUpdate(BaseModel):
     text: str
 
