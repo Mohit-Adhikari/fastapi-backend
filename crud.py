@@ -56,10 +56,8 @@ def authenticate_user(db:Session, email: str, password:str):
           })
           return jwt
      else:
-        raise HTTPException(status_code=400, detail="either email or password is wrong")          
+        raise HTTPException(status_code=400, detail="either email or password is wrong")       
   
-
-    
 
 def create_company(db: Session, company: CompanyCreate):
     db_company= Company(name=company.name,
@@ -83,6 +81,19 @@ def get_company(db: Session, name:str):
     company=db.query(Company).filter(Company.name==name).first()
     return company
 
+def update_user_admin(db: Session, data:UpdateUser, user_id:int):
+    _user=db.query(User).filter(User.id==user_id).first()
+    if _user:
+        update_data = data.dict(exclude_unset=True)
+        for key,value in update_data.items():
+            setattr(_user,key,value)
+        db.add(_user)
+        db.commit()
+        db.refresh(_user)
+        return _user
+    else:
+         raise HTTPException(status_code=403,detail="can not change other users details" )
+
 def update_user(db: Session, data:UpdateUser, current_user:User):
     _user=db.query(User).filter(User.id==current_user.id).first()
     if _user:
@@ -105,8 +116,8 @@ def update_company(db:Session, data: CompanyUpdate):
     db.refresh(company)
     return company
 
-def delete_user(db: Session, first_name: str):
-    _user=db.query(User).filter(User.first_name==first_name).first()
+def delete_user(db: Session, user_id: int):
+    _user=db.query(User).filter(User.id==user_id).first()
     db.delete(_user)
     db.commit()
     return "USer has been deleted"
@@ -139,7 +150,8 @@ def update_comment(db:Session, c_id:int, u_id:int, text:str):
             db.commit()
             return {" Comment updated sucessfully "}
         else:
-             raise HTTPException(status_code=403, detail="Unauthorized edit")
+             raise HTTPException(status_code=403, detail="Unauthorized edit")    
+
 
 def agree(db: Session, c_id=int, u_id=int):
     existing= db.query(Comments_Agree).filter_by(user_id=u_id,comment_id=c_id).first()
@@ -167,6 +179,19 @@ def comment_delete(db: Session, c_id=int, u_id=int):
         return {"error": "Comment not found"}
      else:
         return {"message": "Comment deleted successfully"}
+
+def comment_delete_admin(db: Session, c_id=int):
+     data= db.query(Comment).filter(Comment.id==c_id).first()
+     if not data:
+          raise HTTPException(status_code=403, detail="No comment found")
+     else:
+        db.delete(data)
+        db.commit()
+     if data == 0:
+        return {"error": "Comment not found"}
+     else:
+        return {"message": "Comment deleted successfully"}
+
     
 
 

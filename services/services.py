@@ -78,11 +78,10 @@ class PermissionChecker:
             payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
             print("Payload:", payload)
             user_permissions = payload.get("role", [])
-            for perm in self.required_permissions:
-                if perm not in user_permissions:
+            if user_permissions!=self.required_permissions:
                     raise HTTPException(
                         status_code=403,
-                        detail=f"Permission '{perm}' is required"
+                        detail=f"Permission '{self.required_permissions}' is required"
                     )
         except jwt.ExpiredSignatureError:
             raise HTTPException(status_code=401, detail="Token has expired")

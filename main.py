@@ -71,12 +71,21 @@ def update_user(user: schemas.UpdateUser, db: Session= Depends(database.get_db),
  ):
     return crud.update_user(db, user, current_user)
 
-@app.delete("/user/{first_name}")
-def delete_user(first_name:str, db: Session= Depends(database.get_db)):
-    return crud.delete_user(db, first_name)
+@app.patch("/admin/{user_id}")
+def update_user_admin(user: schemas.UpdateUser, user_id:int,db:Session=Depends(database.get_db),admin=Depends(PermissionChecker('admin'))):
+    return crud.update_user_admin(db,user,user_id)
+                      
+
+@app.delete("/admin/{user_id}")
+def delete_user_admin(user_id:int, db: Session= Depends(database.get_db), admin=Depends(PermissionChecker('admin'))):
+    return crud.delete_user(db, user_id)
+
+@app.delete("/user/")
+def delete_user(db:Session=Depends(database.get_db), current_user: model.User = Depends(get_current_user)):
+    return crud.delete_user(db, current_user.id)
 
 @app.delete("/company")
-def delete_company(name:str, db: Session= Depends(database.get_db)):
+def delete_company(name:str, db: Session= Depends(database.get_db), admin=Depends(PermissionChecker('admin'))):
     return crud.delete_company(db, name)
 
 @app.post("/comment")
@@ -99,6 +108,10 @@ def update_comment(c_id:int, data: schemas.CommentUpdate, db:Session=Depends(dat
 @app.delete("/comment/{c_id}")
 def delete_comment(c_id:int, db: Session= Depends(database.get_db),current_user:model.User=Depends(get_current_user)):
     return crud.comment_delete(db,c_id,current_user.id)
+
+@app.delete("/admin/comment/{c_id}")
+def delete_comment_admin(c_id:int, db: Session= Depends(database.get_db),dmin=Depends(PermissionChecker('admin'))):
+    return crud.comment_delete_admin(db,c_id)
 
   
 
