@@ -63,7 +63,7 @@ def read_company(name:str, db: Session= Depends(database.get_db)):
     return crud.get_company(db, name)
 
 @app.patch("/company")
-def update_company(company:schemas.CompanyUpdate, db: Session=Depends(database.get_db)):
+def update_company(company:schemas.CompanyUpdate, db: Session=Depends(database.get_db), admin=Depends(PermissionChecker('admin'))):
     return crud.update_company(db, company)
 
 @app.patch("/users")
