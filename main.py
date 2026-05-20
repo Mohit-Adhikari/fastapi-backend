@@ -110,8 +110,29 @@ def delete_comment(c_id:int, db: Session= Depends(database.get_db),current_user:
     return crud.comment_delete(db,c_id,current_user.id)
 
 @app.delete("/admin/comment/{c_id}")
-def delete_comment_admin(c_id:int, db: Session= Depends(database.get_db),dmin=Depends(PermissionChecker('admin'))):
+def delete_comment_admin(c_id:int, db: Session= Depends(database.get_db),admin=Depends(PermissionChecker('admin'))):
     return crud.comment_delete_admin(db,c_id)
+
+@app.get("/admin/user")
+def  get_all_users_admin(skip:int=20, limit:int=10, db: Session= Depends(database.get_db),admin=Depends(PermissionChecker('admin'))):
+    return crud.get_all_users(db,skip, limit)
+
+@app.get("/companys")
+def get_all_companys(skip:int=20, limit:int=10,db: Session= Depends(database.get_db)):
+    return crud.get_all_company(db, skip, limit)
+
+@app.get("/comment/{company_id}")
+def get_all_comments_of_company( company_id:int,skip:int=20, limit:int=10,db: Session= Depends(database.get_db),):
+    return crud.get_all_comment_company(skip, limit, company_id, db)
+
+@app.get("/company")
+def get_specific_company(name:str, db:Session=Depends(database.get_db)):
+    return crud.get_company(name,db)
+
+@app.get("/users")
+def get_specific_user(name:str, db:Session=Depends(database.get_db)):
+    return crud.get_users(db,name)
+
 
   
 

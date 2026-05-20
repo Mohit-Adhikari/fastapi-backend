@@ -4,7 +4,7 @@ from sqlalchemy import update
 from schemas import *
 from model import *
 from services.services import verify_password, create_access_token
-
+from sqlalchemy import func
 
 def create_user(db: Session, user: UserCreate):
     db_user=db.query(User).filter(User.email==user.email).first()
@@ -74,12 +74,29 @@ def create_company(db: Session, company: CompanyCreate):
     return db_company
 
 def get_users(db: Session, first_name:str):
-    user=db.query(User).filter(User.first_name==first_name).first()
+    user=db.query(User).filter(func.lower(User.first_name)==first_name.lower()).all()
     return user
 
 def get_company(db: Session, name:str):
-    company=db.query(Company).filter(Company.name==name).first()
-    return company
+    company=db.query(Company).filter(func.lower(Company.name)==name.lower()).first()
+    comment=db.query(Comment).filter(Comment.company_id==company.id).all()
+    return {
+            "name": company.name,
+            "address": company.address,
+            "phone": company.phone,
+            "description": company.description,
+            "rating": company.rating,
+            "id": company.id,
+            "email": company.email,
+            "established_year": company.established_year,
+            "field": company.field,
+            "comments":comment
+}
+
+def get_all_comment_company( skip:int, limit:int, id: int,db: Session):
+        comment=db.query(Comment).filter(Comment.company_id==id).offset(skip).limit(limit).all()
+        return comment
+
 
 def update_user_admin(db: Session, data:UpdateUser, user_id:int):
     _user=db.query(User).filter(User.id==user_id).first()
@@ -191,6 +208,14 @@ def comment_delete_admin(db: Session, c_id=int):
         return {"error": "Comment not found"}
      else:
         return {"message": "Comment deleted successfully"}
+
+def get_all_users(db: Session, skip: int, limit: int):
+    users=db.query(User).offset(skip).limit(limit).all()
+    return users
+
+def get_all_company(db:Session, skip:int, limit:int):
+    company=db.query(Company).offset(skip).limit(limit).all()
+    return company
 
     
 
